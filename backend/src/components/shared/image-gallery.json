@@ -1,0 +1,19 @@
+{
+  "collectionName": "components_shared_image_galleries",
+  "info": {
+    "displayName": "Image Gallery",
+    "icon": "grid"
+  },
+  "options": {},
+  "attributes": {
+    "title": {
+      "type": "string"
+    },
+    "images": {
+      "type": "media",
+      "multiple": true,
+      "required": true,
+      "allowedTypes": ["images"]
+    }
+  }
+}

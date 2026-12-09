@@ -1,0 +1,74 @@
+---
+import { lexicalToHtml } from '../lib/lexical.js';
+
+interface Props {
+  content?: unknown;
+  class?: string;
+}
+
+const { content, class: className = '' } = Astro.props;
+const html = lexicalToHtml(content);
+---
+
+<fragment class:list={['rt', className]} set:html={html} />
+
+<style is:global>
+  .rt > :first-child {
+    margin-top: 0;
+  }
+  .rt > :last-child {
+    margin-bottom: 0;
+  }
+  .rt p {
+    max-width: 68ch;
+  }
+  .rt ul,
+  .rt ol {
+    max-width: 68ch;
+    padding-left: 1.4em;
+    margin: 0 0 1em;
+  }
+  .rt li {
+    margin-bottom: 0.35em;
+  }
+  .rt li > ul,
+  .rt li > ol {
+    margin-top: 0.35em;
+    margin-bottom: 0;
+  }
+  .rt blockquote {
+    margin: 1.5em 0;
+    padding: 0.25em 0 0.25em 1.25em;
+    border-left: 4px solid var(--amber);
+    font-family: var(--font-display);
+    font-size: 1.15em;
+    color: var(--ink-soft);
+  }
+  .rt hr {
+    border: 0;
+    border-top: 2px solid color-mix(in srgb, var(--ink) 15%, transparent);
+    margin: 2em 0;
+  }
+  .rt code {
+    font-family: ui-monospace, 'Cascadia Mono', 'Menlo', monospace;
+    font-size: 0.9em;
+    background: color-mix(in srgb, var(--ink) 8%, transparent);
+    padding: 0.1em 0.35em;
+    border-radius: 0.25em;
+  }
+  .rt a {
+    color: var(--amber-deep);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.15em;
+  }
+  .rt a:hover {
+    color: var(--amber);
+  }
+  .section--marsh .rt p,
+  .section--marsh .rt li {
+    color: color-mix(in srgb, var(--foam) 88%, transparent);
+  }
+  .section--marsh .rt a {
+    color: var(--amber);
+  }
+</style>

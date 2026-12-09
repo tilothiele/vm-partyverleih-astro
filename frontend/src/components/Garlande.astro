@@ -1,0 +1,48 @@
+---
+// Garlande — die Garten-Signform: einranken mit Stiefmütterchen-Blüten
+// (Amber + Veilchen) als Grenze zwischen Header/Footer und Inhalt.
+// Kachelt nahtlos über die volle Breite (SVG-Pattern, userSpaceOnUse).
+const uid = `garlande-${Math.random().toString(36).slice(2, 8)}`;
+
+// Eine Blüte: vier Blütenblätter + Mitte, um (cx, cy)
+function blossom(cx: number, cy: number, petal: string, heart: string) {
+  return `
+    <g fill="${petal}">
+      <circle cx="${cx - 6.5}" cy="${cy - 4}" r="6" />
+      <circle cx="${cx + 6.5}" cy="${cy - 4}" r="6" />
+      <circle cx="${cx - 5.5}" cy="${cy + 4.5}" r="6" />
+      <circle cx="${cx + 5.5}" cy="${cy + 4.5}" r="6" />
+    </g>
+    <circle cx="${cx}" cy="${cy}" r="3.5" fill="${heart}" />`;
+}
+---
+
+<svg class="garlande" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <pattern id={uid} patternUnits="userSpaceOnUse" width="180" height="36">
+      {/* Ranke: identische Tangenten an x=0 und x=180 → nahtloser Repeat */}
+      <path
+        d="M0,28 Q45,20 90,28 T180,28"
+        fill="none"
+        stroke="var(--marsh-soft)"
+        stroke-width="2.5"
+      />
+      {/* Blätter an der Ranke (an der Naht doppelt gezeichnet) */}
+      <ellipse cx="90" cy="25.5" rx="6.5" ry="3" transform="rotate(-24 90 25.5)" fill="var(--marsh-soft)" />
+      <ellipse cx="0" cy="25.5" rx="6.5" ry="3" transform="rotate(-24 0 25.5)" fill="var(--marsh-soft)" />
+      <ellipse cx="180" cy="25.5" rx="6.5" ry="3" transform="rotate(-24 180 25.5)" fill="var(--marsh-soft)" />
+      {/* Wechselnde Blüten: Bier-Amber und Veilchen-Violett */}
+      <Fragment set:html={blossom(45, 14, 'var(--amber)', 'var(--foam)')} />
+      <Fragment set:html={blossom(135, 14, 'var(--blume)', 'var(--foam)')} />
+    </pattern>
+  </defs>
+  <rect width="100%" height="100%" fill={`url(#${uid})`} />
+</svg>
+
+<style>
+  .garlande {
+    display: block;
+    width: 100%;
+    height: 2.25rem;
+  }
+</style>

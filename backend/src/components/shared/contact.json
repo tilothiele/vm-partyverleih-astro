@@ -1,0 +1,25 @@
+{
+  "collectionName": "components_shared_contact_blocks",
+  "info": {
+    "displayName": "Contact",
+    "icon": "paperplane"
+  },
+  "options": {},
+  "attributes": {
+    "heading": {
+      "type": "string"
+    },
+    "text": {
+      "type": "text"
+    },
+    "phone": {
+      "type": "string"
+    },
+    "email": {
+      "type": "string"
+    },
+    "note": {
+      "type": "text"
+    }
+  }
+}

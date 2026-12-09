@@ -1,0 +1,105 @@
+---
+// Base-Layout: Fonts, globale Styles, Header, Preview-Banner, Footer.
+import '@fontsource/zilla-slab/500.css';
+import '@fontsource/zilla-slab/600.css';
+import '@fontsource/zilla-slab/700.css';
+import '@fontsource/archivo/400.css';
+import '@fontsource/archivo/500.css';
+import '@fontsource/archivo/600.css';
+import '@fontsource/archivo/700.css';
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+
+interface MenuLink {
+  label?: string;
+  url?: string;
+  page?: { slug?: string } | null;
+  openInNewTab?: boolean;
+}
+
+interface Props {
+  title?: string;
+  description?: string;
+  siteName?: string;
+  logo?: unknown;
+  menuLinks?: MenuLink[];
+  phone?: string;
+  email?: string;
+  address?: string;
+  footerNote?: string;
+  draft?: boolean;
+}
+
+const {
+  title,
+  description,
+  siteName = 'Vier & Marschländer Partyverleih',
+  logo,
+  menuLinks = [],
+  phone,
+  email,
+  address,
+  footerNote,
+  draft = false,
+} = Astro.props;
+
+const fullTitle = title ? `${title} – ${siteName}` : siteName;
+---
+
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="generator" content={Astro.generator} />
+    <title>{fullTitle}</title>
+    {description && <meta name="description" content={description} />}
+    {draft && <meta name="robots" content="noindex, nofollow" />}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    {
+      draft && (
+        <div class="draft-banner" role="status">
+          <span>Entwurfs-Vorschau: Es werden noch nicht veröffentlichte Inhalte angezeigt.</span>
+          <a href="/preview?exit=1">Vorschau beenden</a>
+        </div>
+      )
+    }
+    <Header siteName={siteName} logo={logo} />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer
+      siteName={siteName}
+      phone={phone}
+      email={email}
+      address={address}
+      footerNote={footerNote}
+      menuLinks={menuLinks}
+    />
+  </body>
+</html>
+
+<style is:global>
+  .draft-banner {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+    align-items: center;
+    justify-content: center;
+    padding: 0.6rem var(--gutter);
+    background: var(--amber);
+    color: var(--marsh-deep);
+    font-weight: 600;
+    font-size: 0.95rem;
+    text-align: center;
+  }
+
+  .draft-banner a {
+    color: var(--marsh-deep);
+    text-decoration: underline;
+    text-thickness: 2px;
+  }
+</style>

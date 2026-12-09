@@ -1,0 +1,25 @@
+---
+// Inhalt für "Seite nicht gefunden" — wird von 404.astro (statischer Build)
+// und [...slug].astro (Server-Modus, unbekannter Slug) genutzt.
+---
+
+<section class="section notfound">
+  <div class="wrap">
+    <h1>Seite nicht gefunden</h1>
+    <p>
+      Diese Seite existiert (noch) nicht — vielleicht wurde sie umbenannt oder
+      ist noch nicht veröffentlicht.
+    </p>
+    <p>
+      <a class="btn btn--amber" href="/">Zur Startseite</a>
+    </p>
+  </div>
+</section>
+
+<style>
+  .notfound {
+    min-height: 45vh;
+    display: grid;
+    align-content: center;
+  }
+</style>

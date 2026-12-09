@@ -1,0 +1,70 @@
+---
+// Catch-All für alle pfadbasierten Seiten:
+// - bekannter Slug → Seite aus Strapi (Dynamic Zone → Sections)
+// - unbekannt      → 404-Inhalt (echten HTTP-404-Status setzt middleware.js)
+//
+// Alte Gatsby-URLs (/md/*, /wagen1-4, /startseite) leitet die middleware.js
+// um — im Server-Modus zur Laufzeit (301), beim statischen Build während des
+// Builds (Astro schreibt daraus seine redirectTemplate-Seiten). Deshalb werden
+// diese Pfade hier nur in getStaticPaths aufgeführt, damit der statische Build
+// sie überhaupt durchläuft; gerendert wird nie.
+//
+// Statischer Build: getStaticPaths erzeugt die Seiten zur Build-Zeit.
+// Server-Modus:     alles wird on-demand gerendert.
+import Base from '../layouts/Base.astro';
+import SectionRenderer from '../components/SectionRenderer.astro';
+import NotFound from '../components/NotFound.astro';
+import { getPageBySlug, getSiteSettings, listPages } from '../lib/strapi.js';
+import { LEGACY_REDIRECTS } from '../lib/legacy.js';
+
+// Beim statischen Build (BUILD_MODE=static): Seiten via getStaticPaths
+// prerendern. Im Server-Modus bleibt alles on-demand — Inhaltsänderungen in
+// Strapi sind sofort (bzw. nach Deploy) sichtbar, Live-Preview funktioniert.
+export const prerender = import.meta.env.BUILD_MODE === 'static';
+
+export async function getStaticPaths() {
+  const paths = [];
+  const pages = await listPages();
+  for (const p of pages) {
+    const slug = String(p.slug || '').replace(/^\/+/, '');
+    if (!slug || slug === 'startseite') continue; // Startseite liegt unter /
+    paths.push({ params: { slug } });
+  }
+  // Alte Gatsby-URLs: middleware.js 301t sie (auch während des statischen
+  // Builds) — die Einträge sorgen dafür, dass Astro die Pfade kennt.
+  for (const legacy of Object.keys(LEGACY_REDIRECTS)) {
+    paths.push({ params: { slug: legacy.replace(/^\//, '') } });
+  }
+  return paths;
+}
+
+const { slug } = Astro.params;
+const draft = Astro.cookies.has('vm_preview');
+
+let settings = null;
+let page = null;
+
+[settings, page] = await Promise.all([
+  getSiteSettings({ draft }),
+  getPageBySlug(slug, { draft }),
+]);
+if (!page) Astro.locals.notFound = true;
+
+const title = page?.metaTitle || page?.title || settings?.siteName;
+const description = page?.metaDescription || page?.description || settings?.siteDescription;
+---
+
+<Base
+  title={page ? title : 'Seite nicht gefunden'}
+  description={description}
+  siteName={settings?.siteName}
+  logo={settings?.logo}
+  menuLinks={settings?.menuLinks || []}
+  phone={settings?.phone}
+  email={settings?.email}
+  address={settings?.address}
+  footerNote={settings?.footerNote}
+  draft={draft}
+>
+  {page ? <SectionRenderer sections={page.sections || []} /> : <NotFound />}
+</Base>

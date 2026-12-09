@@ -1,0 +1,44 @@
+---
+// Schaumkante — die wiederkehrende Signform: eine Schaum-Kante wie auf
+// einem frisch gezapften Bier. Reihen von Blasen als Übergang zwischen
+// Abschnitten.
+interface Props {
+  /** flip: spiegelt die Kante (Blasen zeigen nach oben statt unten) */
+  flip?: boolean;
+  /** Farbe der Blasen (CSS-Farbwert), Default Schaum */
+  color?: string;
+}
+
+const { flip = false, color = 'var(--foam)' } = Astro.props;
+---
+
+<fragment class:list={['schaumkante', { flip }]} aria-hidden="true">
+  <svg
+    viewBox="0 0 1200 40"
+    preserveAspectRatio="none"
+    xmlns="http://www.w3.org/2000/svg"
+    style={`fill: ${color};`}
+  >
+    <path
+      d="M0,40 L0,28 Q18.75,0 37.5,28 Q56.25,0 75,28 Q93.75,0 112.5,28 Q131.25,0 150,28 Q168.75,0 187.5,28 Q206.25,0 225,28 Q243.75,0 262.5,28 Q281.25,0 300,28 Q318.75,0 337.5,28 Q356.25,0 375,28 Q393.75,0 412.5,28 Q431.25,0 450,28 Q468.75,0 487.5,28 Q506.25,0 525,28 Q543.75,0 562.5,28 Q581.25,0 600,28 Q618.75,0 637.5,28 Q656.25,0 675,28 Q693.75,0 712.5,28 Q731.25,0 750,28 Q768.75,0 787.5,28 Q806.25,0 825,28 Q843.75,0 862.5,28 Q881.25,0 900,28 Q918.75,0 937.5,28 Q956.25,0 975,28 Q993.75,0 1012.5,28 Q1031.25,0 1050,28 Q1068.75,0 1087.5,28 Q1106.25,0 1125,28 Q1143.75,0 1162.5,28 Q1181.25,0 1200,28 L1200,40 Z"
+    />
+  </svg>
+</fragment>
+
+<style>
+  .schaumkante {
+    display: block;
+    line-height: 0;
+    margin-top: -1px;
+  }
+
+  .schaumkante svg {
+    display: block;
+    width: 100%;
+    height: clamp(1.25rem, 3vw, 2.5rem);
+  }
+
+  .schaumkante.flip {
+    transform: scaleY(-1);
+  }
+</style>

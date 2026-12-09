@@ -1,0 +1,172 @@
+---
+// Section: Contact — Kontaktblock mit Telefon (bevorzugt), Mail und Hinweis.
+// Die Kanal-Kacheln tragen Icon-Badges (Hörer / Umschlag).
+const ICON_PHONE =
+  'M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z';
+const ICON_MAIL =
+  'M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z';
+
+interface Props {
+  heading?: string;
+  text?: string;
+  phone?: string;
+  email?: string;
+  note?: string;
+}
+
+const { heading, text, phone, email, note } = Astro.props;
+
+//_tel: Ziffern + + für tel:-Link extrahieren
+const telHref = phone ? 'tel:' + phone.replace(/[^+\d]/g, '') : null;
+---
+
+{
+  (heading || text || phone || email || note) && (
+    <section class="section contact-section" id="kontakt">
+      <div class="wrap contact">
+        <div class="contact__intro">
+          {heading && <h2>{heading}</h2>}
+          {text && <p>{text}</p>}
+        </div>
+        <div class="contact__channels">
+          {
+            phone && (
+              <a class="contact__channel" href={telHref || undefined}>
+                <span class="contact__icon contact__icon--tel" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path d={ICON_PHONE} />
+                  </svg>
+                </span>
+                <span class="contact__stack">
+                  <span class="contact__label">Telefon</span>
+                  <span class="contact__value">{phone}</span>
+                </span>
+              </a>
+            )
+          }
+          {
+            email && (
+              <a class="contact__channel" href={`mailto:${email}`}>
+                <span class="contact__icon contact__icon--mail" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path d={ICON_MAIL} />
+                  </svg>
+                </span>
+                <span class="contact__stack">
+                  <span class="contact__label">E-Mail</span>
+                  <span class="contact__value">{email}</span>
+                </span>
+              </a>
+            )
+          }
+          {
+            note && (
+              <p class="contact__note">
+                {note}
+              </p>
+            )
+          }
+        </div>
+      </div>
+    </section>
+  )
+}
+
+<style>
+  .contact-section {
+    background: var(--foam-dim);
+    border-top: 3px solid var(--amber);
+  }
+
+  .contact {
+    display: grid;
+    gap: 2rem;
+  }
+
+  @media (min-width: 50rem) {
+    .contact {
+      grid-template-columns: 1.1fr 1fr;
+      gap: 4rem;
+      align-items: start;
+    }
+  }
+
+  .contact__intro p {
+    max-width: 52ch;
+  }
+
+  .contact__channels {
+    display: grid;
+    gap: 0.875rem;
+  }
+
+  .contact__channel {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.875rem 1.25rem;
+    background: var(--foam);
+    border: 2px solid color-mix(in srgb, var(--ink) 12%, transparent);
+    border-radius: 999px;
+    text-decoration: none;
+    transition: border-color 150ms ease, transform 150ms ease;
+  }
+
+  .contact__channel:hover {
+    border-color: var(--amber);
+    transform: translateY(-2px);
+  }
+
+  .contact__icon {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 50%;
+  }
+
+  .contact__icon svg {
+    width: 1.35rem;
+    height: 1.35rem;
+    fill: currentColor;
+  }
+
+  .contact__icon--tel {
+    background: var(--amber);
+    color: var(--marsh-deep);
+  }
+
+  .contact__icon--mail {
+    background: var(--sky);
+    color: var(--foam);
+  }
+
+  .contact__stack {
+    display: grid;
+    gap: 0.15rem;
+  }
+
+  .contact__label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--ink-soft);
+  }
+
+  .contact__value {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.2rem;
+    color: var(--ink);
+  }
+
+  .contact__channel:hover .contact__value {
+    color: var(--amber-deep);
+  }
+
+  .contact__note {
+    margin: 0;
+    font-size: 0.95rem;
+    color: var(--ink-soft);
+  }
+</style>

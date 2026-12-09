@@ -1,0 +1,77 @@
+---
+// Section: ImageGallery — horizontal scroll-snap-Galerie der Bierwagen.
+import { mediaUrl } from '../../lib/strapi.js';
+
+interface Props {
+  title?: string;
+  images?: unknown[];
+}
+
+const { title, images = [] } = Astro.props;
+const files = (images || []).filter(Boolean);
+---
+
+{
+  files.length > 0 && (
+    <section class="section gallery-section">
+      <div class="wrap">
+        {title && <h2>{title}</h2>}
+      </div>
+      <ul class="gallery" role="list">
+        {files.map((file, i) => {
+          const src = mediaUrl(file);
+          const alt = (file && (file.alternativeText || file.name)) || `Bild ${i + 1}`;
+          return (
+            <li class="gallery__item">
+              {src && <img src={src} alt={alt} loading={i < 4 ? 'eager' : 'lazy'} />}
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  )
+}
+
+<style>
+  .gallery-section {
+    background: var(--foam-dim);
+    overflow: hidden;
+  }
+
+  .gallery {
+    display: flex;
+    gap: 1rem;
+    list-style: none;
+    margin: 0;
+    padding: 0.5rem var(--gutter) 1.5rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: thin;
+    scrollbar-color: var(--amber) transparent;
+  }
+
+  .gallery__item {
+    scroll-snap-align: center;
+    flex: 0 0 auto;
+    border-radius: 0.5rem;
+    overflow: hidden;
+    box-shadow: 0 2px 14px color-mix(in srgb, var(--ink) 18%, transparent);
+  }
+
+  .gallery__item img {
+    height: clamp(14rem, 38vh, 22rem);
+    width: auto;
+    display: block;
+    transition: transform 300ms ease;
+  }
+
+  .gallery__item:hover img {
+    transform: scale(1.03);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .gallery__item img {
+      transition: none;
+    }
+  }
+</style>

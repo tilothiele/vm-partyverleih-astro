@@ -1,0 +1,160 @@
+---
+// Footer: Kontakt + Menü + Hinweis, auf Wiesen-Grün mit Blumen-Garlande oben.
+import Garlande from './Garlande.astro';
+
+interface MenuLink {
+  label?: string;
+  url?: string;
+  page?: { slug?: string } | null;
+}
+
+interface Props {
+  siteName?: string;
+  phone?: string;
+  email?: string;
+  address?: string;
+  footerNote?: string;
+  menuLinks?: MenuLink[];
+}
+
+const {
+  siteName = 'Vier & Marschländer Partyverleih',
+  phone,
+  email,
+  address,
+  footerNote,
+  menuLinks = [],
+} = Astro.props;
+
+const year = new Date().getFullYear();
+const telHref = phone ? 'tel:' + phone.replace(/[^+\d]/g, '') : null;
+
+function hrefFor(link: MenuLink): string {
+  if (link.page?.slug) {
+    const slug = link.page.slug.replace(/^\//, '');
+    return slug === 'startseite' || slug === '' ? '/' : '/' + slug;
+  }
+  return link.url || '#';
+}
+---
+
+<footer class="site-footer">
+  <Garlande />
+  <div class="wrap site-footer__grid">
+    <div>
+      <p class="site-footer__brand">{siteName}</p>
+      {
+        address && (
+          <p class="site-footer__line">
+            {address}
+          </p>
+        )
+      }
+    </div>
+    <div>
+      {
+        phone && (
+          <p class="site-footer__line">
+            <a href={telHref || undefined}>{phone}</a>
+          </p>
+        )
+      }
+      {
+        email && (
+          <p class="site-footer__line">
+            <a href={`mailto:${email}`}>{email}</a>
+          </p>
+        )
+      }
+    </div>
+    {
+      menuLinks.length > 0 && (
+        <nav aria-label="Footer-Navigation">
+          <ul class="site-footer__menu" role="list">
+            {menuLinks.map((link) => (
+              <li>
+                <a href={hrefFor(link)}>{link.label || link.page?.title || link.url}</a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )
+    }
+  </div>
+  <div class="wrap site-footer__bottom">
+    <p>
+      © {year} {siteName}
+      {footerNote && <span class="site-footer__note"> · {footerNote}</span>}
+    </p>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    background: var(--marsh-deep);
+    color: color-mix(in srgb, var(--foam) 80%, transparent);
+  }
+
+  .site-footer .garlande {
+    margin-bottom: 0.5rem;
+  }
+
+  .site-footer__grid {
+    display: grid;
+    gap: 1.5rem 3rem;
+    padding-block: 2.5rem 1.5rem;
+  }
+
+  @media (min-width: 50rem) {
+    .site-footer__grid {
+      grid-template-columns: 1.2fr 1fr 1fr;
+    }
+  }
+
+  .site-footer__brand {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.15rem;
+    color: var(--foam);
+    margin-bottom: 0.35rem;
+  }
+
+  .site-footer__line {
+    margin: 0 0 0.35rem;
+    max-width: none;
+  }
+
+  .site-footer a {
+    color: color-mix(in srgb, var(--foam) 80%, transparent);
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+  }
+
+  .site-footer a:hover {
+    color: var(--amber);
+    border-bottom-color: var(--amber);
+  }
+
+  .site-footer__menu {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.35rem;
+  }
+
+  .site-footer__bottom {
+    padding-block: 1rem 1.5rem;
+    border-top: 1px solid color-mix(in srgb, var(--foam) 15%, transparent);
+    font-size: 0.9rem;
+  }
+
+  .site-footer__bottom p {
+    margin: 0;
+    max-width: none;
+  }
+
+  .site-footer__note {
+    color: color-mix(in srgb, var(--foam) 55%, transparent);
+  }
+</style>

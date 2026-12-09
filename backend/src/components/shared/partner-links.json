@@ -1,0 +1,21 @@
+{
+  "collectionName": "components_shared_partner_links",
+  "info": {
+    "displayName": "Partner Links",
+    "icon": "link"
+  },
+  "options": {},
+  "attributes": {
+    "heading": {
+      "type": "string"
+    },
+    "text": {
+      "type": "text"
+    },
+    "links": {
+      "type": "component",
+      "repeatable": true,
+      "component": "shared.partner-link"
+    }
+  }
+}

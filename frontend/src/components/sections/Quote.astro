@@ -1,0 +1,97 @@
+---
+// Section: Quote — großes Zitat aufBildhintergrund (z. B. Blumenmotiv)
+// mit grünem Scrim für Lesbarkeit; ohne Bildfallback Wiesengrün.
+import { mediaUrl } from '../../lib/strapi.js';
+
+interface Props {
+  text?: string;
+  author?: string;
+  image?: unknown;
+}
+
+const { text, author, image } = Astro.props;
+const src = mediaUrl(image);
+---
+
+{
+  text && (
+    <section class="section quote-section">
+      {src && (
+        <div
+          class="quote__bg"
+          style={`background-image: var(--overlay-scrim), url('${src}')`}
+          aria-hidden="true"
+        ></div>
+      )}
+      <figure class="wrap quote">
+        <span class="quote__mark" aria-hidden="true">„</span>
+        <blockquote class="quote__text">
+          <p>{text}</p>
+        </blockquote>
+        {author && <figcaption class="quote__author">— {author}</figcaption>}
+      </figure>
+    </section>
+  )
+}
+
+<style>
+  .quote-section {
+    position: relative;
+    background: var(--marsh-deep);
+    isolation: isolate;
+    overflow: hidden;
+  }
+
+  .quote__bg {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-size: cover;
+    background-position: center;
+  }
+
+  .quote {
+    position: relative;
+    /* margin: 0 würde margin-inline:auto der .wrap-Klasse kaputtmachen —
+       daher nur Block-Margins nullen, Horizontalzentrierung erhalten */
+    margin-block: 0;
+    margin-inline: auto;
+    padding-top: 1.5rem;
+  }
+
+  .quote__mark {
+    position: absolute;
+    top: -0.35em;
+    left: -0.35em;
+    font-family: var(--font-display);
+    font-size: clamp(5rem, 12vw, 9rem);
+    line-height: 1;
+    color: color-mix(in srgb, var(--amber) 55%, transparent);
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .quote__text {
+    margin: 0;
+    position: relative;
+  }
+
+  .quote__text p {
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: clamp(1.35rem, 3.2vw, 2rem);
+    line-height: 1.4;
+    color: var(--foam);
+    /* max-width kommt aus der globalen p-Regel (68ch) — wie in allen
+       übrigen Sections, damit die Ränder bündig laufen */
+    margin: 0;
+    text-shadow: 0 2px 18px color-mix(in srgb, var(--marsh-deep) 70%, transparent);
+  }
+
+  .quote__author {
+    margin-top: 1.25rem;
+    font-family: var(--font-body);
+    font-weight: 600;
+    color: var(--amber);
+  }
+</style>

@@ -1,0 +1,17 @@
+---
+// Rendert die Sections einer Seite über die Registry (Dynamic Zone → Komponenten).
+import { getSectionComponent } from '../lib/sections.js';
+
+interface Props {
+  sections?: Array<Record<string, unknown>>;
+}
+
+const { sections = [] } = Astro.props;
+---
+
+{
+  sections.map((section) => {
+    const Component = getSectionComponent(section?.__component);
+    return Component ? <Component {...section} /> : null;
+  })
+}

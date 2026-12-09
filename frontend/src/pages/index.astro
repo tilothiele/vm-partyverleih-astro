@@ -1,0 +1,49 @@
+---
+// Startseite: rendert die Seite mit dem Slug "startseite" aus Strapi.
+import Base from '../layouts/Base.astro';
+import SectionRenderer from '../components/SectionRenderer.astro';
+import { getPageBySlug, getSiteSettings } from '../lib/strapi.js';
+
+const draft = Astro.cookies.has('vm_preview');
+
+const [settings, page] = await Promise.all([
+  getSiteSettings(),
+  getPageBySlug('startseite', { draft }),
+]);
+
+if (!page) {
+  Astro.locals.notFound = true;
+}
+
+const title = page?.metaTitle || page?.title || settings?.siteName;
+const description = page?.metaDescription || page?.description || settings?.siteDescription;
+---
+
+<Base
+  title={page ? title : undefined}
+  description={description}
+  siteName={settings?.siteName}
+  logo={settings?.logo}
+  menuLinks={settings?.menuLinks || []}
+  phone={settings?.phone}
+  email={settings?.email}
+  address={settings?.address}
+  footerNote={settings?.footerNote}
+  draft={draft}
+>
+  {
+    page ? (
+      <SectionRenderer sections={page.sections || []} />
+    ) : (
+      <section class="section">
+        <div class="wrap">
+          <h1>Willkommen</h1>
+          <p>
+            Die Startseite ist noch nicht veröffentlicht. Bitte im Strapi-Backend die Seite
+            mit dem Slug <code>startseite</code> anlegen und veröffentlichen.
+          </p>
+        </div>
+      </section>
+    )
+  }
+</Base>

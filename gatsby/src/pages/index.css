@@ -1,0 +1,10 @@
+.slick-prev::before, .slick-next::before {
+    color: black;
+}
+
+@media(max-width: 870px) {
+    .text-content {
+        padding-left: 1em;
+        padding-right: 1em;
+    }
+}

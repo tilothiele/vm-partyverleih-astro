@@ -1,0 +1,199 @@
+/* ============================================================
+   Vier & Marschländer Partyverleih — Design Tokens
+   Palette: Wiesen-Grün, Sommer-Himmel-Blau, Bier-Bernstein,
+            Veilchen-Violett, Schaum-Weiß, Tinte
+   Typo:    Zilla Slab (Display) + Archivo (Fließtext)
+   ============================================================ */
+
+:root {
+  /* Farben */
+  --marsh: #237d44; /* frisches Wiesen-Grün (keine Trauer-Dunkelheit) */
+  --marsh-deep: #17552e;
+  --marsh-soft: #2f9152;
+  --sky: #1878d1; /* Sommerhimmel: Header */
+  --sky-deep: #0f5ea8;
+  --blume: #a4559e; /* Veilchen-Akzent, sparsam (Garlande) */
+  --amber: #f0a63c;
+  --amber-deep: #b06f14;
+  --foam: #fbf7ec;
+  --foam-dim: #f9f0da;
+  --ink: #241c11;
+  --ink-soft: #4d4436;
+
+  /* Typo */
+  --font-display: 'Zilla Slab', Georgia, serif;
+  --font-body: 'Archivo', system-ui, -apple-system, sans-serif;
+
+  /* Layout */
+  --wrap: 72rem;
+  --gutter: clamp(1.25rem, 4vw, 3rem);
+  --space-section: clamp(3.5rem, 8vw, 6.5rem);
+
+  /* Bild-Overlay über Hintergrundfotos (Hero + Quote): identische
+     Transparenz, damit beide Sections gleich atmen. */
+  --overlay-scrim: linear-gradient(
+    175deg,
+    color-mix(in srgb, var(--marsh-deep) 40%, transparent) 0%,
+    color-mix(in srgb, var(--marsh) 68%, transparent) 55%,
+    color-mix(in srgb, var(--marsh) 90%, transparent) 100%
+  );
+
+  /* Schaumkante: Größe der Blasen */
+  --foam-bubble: 1.375rem;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 1.0625rem;
+  line-height: 1.65;
+  color: var(--ink);
+  background: var(--foam);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--ink);
+  margin: 0 0 0.5em;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: clamp(2.25rem, 5.5vw, 3.75rem);
+}
+h2 {
+  font-size: clamp(1.6rem, 3.5vw, 2.375rem);
+}
+h3 {
+  font-size: clamp(1.25rem, 2.5vw, 1.5rem);
+}
+
+p {
+  margin: 0 0 1em;
+  max-width: 68ch;
+}
+
+a {
+  color: var(--amber-deep);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.15em;
+}
+
+a:hover {
+  color: var(--amber);
+}
+
+:focus-visible {
+  outline: 3px solid var(--amber);
+  outline-offset: 3px;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* ---------- utility ---------- */
+
+.wrap {
+  max-width: var(--wrap);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.section {
+  padding-block: var(--space-section);
+}
+
+.section--marsh {
+  background: var(--marsh);
+  color: var(--foam);
+}
+
+.section--marsh h1,
+.section--marsh h2,
+.section--marsh h3 {
+  color: var(--foam);
+}
+
+.section--marsh p {
+  color: color-mix(in srgb, var(--foam) 88%, transparent);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- Buttons ---------- */
+
+.btn {
+  display: inline-block;
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 1rem;
+  line-height: 1;
+  padding: 0.9em 1.8em;
+  border-radius: 999px; /* Pillenform: freundlich, Party */
+  border: 2px solid transparent;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+
+.btn--amber {
+  background: var(--amber);
+  color: var(--marsh-deep);
+}
+
+.btn--amber:hover {
+  background: var(--foam);
+  color: var(--marsh-deep);
+}
+
+.btn--outline {
+  background: transparent;
+  color: var(--foam);
+  border-color: color-mix(in srgb, var(--foam) 55%, transparent);
+}
+
+.btn--outline:hover {
+  border-color: var(--amber);
+  color: var(--amber);
+}

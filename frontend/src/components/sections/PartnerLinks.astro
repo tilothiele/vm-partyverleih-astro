@@ -1,0 +1,71 @@
+---
+// Section: PartnerLinks — Linkliste zu Partnerdiensten (Zelte, Catering …).
+interface Props {
+  heading?: string;
+  text?: string;
+  links?: Array<{ label?: string; url?: string }>;
+}
+
+const { heading, text, links = [] } = Astro.props;
+const valid = (links || []).filter((l) => l && l.url);
+---
+
+{
+  valid.length > 0 && (
+    <section class="section partner-section">
+      <div class="wrap">
+        {heading && <h2>{heading}</h2>}
+        {text && <p>{text}</p>}
+        <ul class="partners" role="list">
+          {valid.map((link) => (
+            <li>
+              <a href={link.url} target="_blank" rel="noopener noreferrer">
+                {link.label || link.url}
+                <span class="partners__external" aria-hidden="true">↗</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )
+}
+
+<style>
+  .partner-section {
+    background: var(--foam);
+  }
+
+  .partners {
+    list-style: none;
+    margin: 1.5rem 0 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .partners a {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.3em;
+    padding: 0.6em 1.1em;
+    font-weight: 600;
+    color: var(--ink);
+    background: var(--foam);
+    border: 2px solid color-mix(in srgb, var(--ink) 18%, transparent);
+    border-radius: 2rem;
+    text-decoration: none;
+    transition: border-color 150ms ease, color 150ms ease;
+  }
+
+  .partners a:hover {
+    border-color: var(--amber);
+    color: var(--amber-deep);
+  }
+
+  .partners__external {
+    font-size: 0.8em;
+    color: var(--ink-soft);
+  }
+</style>

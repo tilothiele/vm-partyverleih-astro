@@ -1,0 +1,27 @@
+---
+// Statische 404-Seite (wird bei BUILD_MODE=static als 404.html erzeugt;
+// im Server-Modus fängt die Catch-All-Route [...slug] alles ab).
+import Base from '../layouts/Base.astro';
+import NotFound from '../components/NotFound.astro';
+import { getSiteSettings } from '../lib/strapi.js';
+
+let settings = null;
+try {
+  settings = await getSiteSettings();
+} catch {
+  // Backend nicht erreichbar – die 404-Seite soll trotzdem bauen.
+}
+---
+
+<Base
+  title="Seite nicht gefunden"
+  siteName={settings?.siteName}
+  logo={settings?.logo}
+  menuLinks={settings?.menuLinks || []}
+  phone={settings?.phone}
+  email={settings?.email}
+  address={settings?.address}
+  footerNote={settings?.footerNote}
+>
+  <NotFound />
+</Base>

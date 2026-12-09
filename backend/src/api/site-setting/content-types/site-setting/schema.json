@@ -1,0 +1,48 @@
+{
+  "collectionName": "site_settings",
+  "kind": "singleType",
+  "info": {
+    "singularName": "site-setting",
+    "pluralName": "site-settings",
+    "displayName": "Site Settings",
+    "description": "Globale Einstellungen: Name, Kontakt, Logo und Hauptmenü"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "attributes": {
+    "siteName": {
+      "type": "string",
+      "required": true
+    },
+    "siteDescription": {
+      "type": "text"
+    },
+    "siteTagline": {
+      "type": "string"
+    },
+    "phone": {
+      "type": "string"
+    },
+    "email": {
+      "type": "email"
+    },
+    "address": {
+      "type": "text"
+    },
+    "logo": {
+      "type": "media",
+      "multiple": false,
+      "required": false,
+      "allowedTypes": ["images"]
+    },
+    "footerNote": {
+      "type": "text"
+    },
+    "menuLinks": {
+      "type": "component",
+      "repeatable": true,
+      "component": "shared.menu-link"
+    }
+  }
+}
