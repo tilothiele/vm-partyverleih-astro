@@ -59,15 +59,18 @@ const SECTION_TYPES = [
   'shared.hero',
   'shared.rich-text',
   'shared.image-gallery',
+  'shared.image-carousel',
   'shared.quote',
   'shared.contact',
   'shared.partner-links',
 ];
 
-// Component-Typen mit Media-Feldern (müssen mit dem Backend synchron bleiben)
+// Component-Typen mit verschachtelten Medien-/Relations-Feldern, die tief
+// gepopulate werden müssen (Pfade mit '.' = verschachtelt).
 const SECTION_MEDIA_FIELDS = {
   'shared.hero': ['image'],
-  'shared.image-gallery': ['images'],
+  'shared.image-gallery': ['items'],
+  'shared.image-carousel': ['items'],
   'shared.quote': ['image'],
 };
 

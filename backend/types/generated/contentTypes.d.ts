@@ -507,6 +507,7 @@ export interface ApiPagePage extends Struct.CollectionTypeSchema {
         'shared.hero',
         'shared.rich-text',
         'shared.image-gallery',
+        'shared.image-carousel',
         'shared.quote',
         'shared.contact',
         'shared.partner-links',

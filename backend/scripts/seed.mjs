@@ -283,6 +283,47 @@ async function main() {
   const heroBg = uploadedMedia.find((m) => m.name?.includes('blurred-bg'));
   const blumen = uploadedMedia.find((m) => m.name?.includes('blumen'));
 
+  // 1b. Bierwagen-Detailseiten: eine Seite pro Galeriebild (Bild als Hero
+  //     wiederholt), dazu die Galerie-Items mit Caption + Relation auf die
+  //     jeweilige Seite. Der Rest der Seiten bleibt leer für die manuelle
+  //     Pflege im Admin.
+  const galleryItems = [];
+  for (const group of ['wagen-1', 'wagen-2', 'wagen-3', 'wagen-4']) {
+    const files = (mediaByGroup[group] || [])
+      .slice()
+      .sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+    const n = group.split('-')[1];
+    for (let i = 0; i < files.length; i++) {
+      const m = files[i];
+      const caption = `Bierwagen #${n} – Aufnahme ${i + 1}`;
+      const slug = `bierwagen-${n}-${i + 1}`;
+      try {
+        const res = await api('/pages', {
+          method: 'POST',
+          body: JSON.stringify({
+            data: {
+              title: caption,
+              slug,
+              description: caption,
+              sections: [
+                {
+                  __component: 'shared.hero',
+                  heading: caption,
+                  image: m.id,
+                },
+              ],
+            },
+          }),
+        });
+        galleryItems.push({ image: m.id, caption, page: [res.data.documentId] });
+        console.log(`  created page: ${slug}`);
+      } catch (err) {
+        console.warn(`  !! could not create ${slug}: ${err.message}`);
+        galleryItems.push({ image: m.id, caption, page: [] });
+      }
+    }
+  }
+
   // 2. Pages ----------------------------------------------------------------
   const mdFiles = ['preise.md', 'impressum.md', 'agb.md'];
   const createdPages = [];
@@ -316,10 +357,6 @@ async function main() {
 
   // Home page composed from sections
   try {
-    const galleryImages = (mediaByGroup['wagen-1'] || [])
-      .concat(mediaByGroup['wagen-2'] || [], mediaByGroup['wagen-3'] || [], mediaByGroup['wagen-4'] || [])
-      .map((m) => m.id);
-
     const homeSections = [
       {
         __component: 'shared.hero',
@@ -340,7 +377,7 @@ async function main() {
       {
         __component: 'shared.image-gallery',
         title: 'Unsere Bierwagen',
-        images: galleryImages,
+        items: galleryItems,
       },
       {
         __component: 'shared.quote',

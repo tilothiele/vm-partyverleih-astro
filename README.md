@@ -50,10 +50,33 @@ Wichtige Umgebungsvariablen (`frontend/.env`):
 | `STRAPI_URL`    | Basis-URL des Backends (Default :1337)          |
 | `PREVIEW_SECRET` | Secret für die Vorschau-URLs (muss wie im Backend übereinstimmen) |
 
+## Zugänge
+
+- **Admin-Panel** (http://localhost:1337/admin): Zugangsdaten stehen in
+  `backend/.env` (`ADMIN_EMAIL` / `ADMIN_PASSWORD`). Passwort zurücksetzen:
+  `cd backend && node node_modules/.bin/strapi admin:reset-user-password --email admin@vm-partyverleih.de --password <neu>`
+  (Strapi selbst speichert das Passwort nur als Hash in `backend/.tmp/data.db`,
+  der Klartext existsiert sonst nirgends.)
+- **API-Token** für das Seed-Skript: vollen Access unter
+  Settings > API tokens im Admin anlegen; aktuell liegend in
+  `/tmp/opencode/vm/token.txt` (Verzeichnis ist temporär!).
+- **Preview-Secret**: `PREVIEW_SECRET` muss in `backend/.env` und
+  `frontend/.env` übereinstimmen.
+
 ## Inhaltliche Änderungen live testen
 
 Das Frontend lädt im Dev-Modus (`npm run dev`) bei jedem Request frisch von
 Strapi — Änderungen im CMS sind sofort sichtbar, kein Rebuild nötig.
+
+## Galerie & Bierwagen-Detailseiten
+
+Der Abschnitt „Unsere Bierwagen" ist ein Karussell (eigene Komponente,
+Scroll-Snap + Vor/Zurück-Buttons) aus `shared.gallery-item`-Items:
+Bild + Bildunterschrift + Relation auf eine Detailseite. Das Seed-Skript
+legt pro Galeriebild eine Seite an (`/bierwagen-<wagon>-<nr>`), auf der das
+Bild als Hero erneut erscheint; der Rest der Seite bleibt leer und wird im
+Admin manuell gestaltet. Der Section-Typ `shared.image-carousel` steht für
+eigene Karussell-Seiten im Admin bereit.
 
 ## Alte Gatsby-Site
 

@@ -11,6 +11,7 @@ export const sectionRegistry = {
   'shared.hero': Hero,
   'shared.rich-text': RichTextSection,
   'shared.image-gallery': ImageGallery,
+  'shared.image-carousel': ImageGallery,
   'shared.quote': Quote,
   'shared.contact': Contact,
   'shared.partner-links': PartnerLinks,

@@ -1,36 +1,126 @@
 ---
-// Section: ImageGallery — horizontal scroll-snap-Galerie der Bierwagen.
+// Section: ImageCarousel — Karussell aus Galerie-Items (Bild + Bildunterschrift
+// + optionaler Link auf eine Detailseite). Scroll-Snap-Track mit
+// Vor/Zurück-Buttons; eigene Komponente ohne externe Library.
 import { mediaUrl } from '../../lib/strapi.js';
+
+interface GalleryItem {
+  image?: unknown;
+  caption?: string;
+  page?: { slug?: string } | { slug?: string }[] | null;
+}
 
 interface Props {
   title?: string;
-  images?: unknown[];
+  items?: GalleryItem[];
 }
 
-const { title, images = [] } = Astro.props;
-const files = (images || []).filter(Boolean);
+const { title, items = [] } = Astro.props;
+const entries = (items || []).filter((it) => it && it.image);
+
+// Relation kann als Objekt oder (aus Sicherheitsgründen) als Array ankommen.
+function pageSlug(item: GalleryItem): string | null {
+  const p = item.page;
+  const first = Array.isArray(p) ? p[0] : p;
+  return first?.slug ? '/' + first.slug.replace(/^\/+/, '') : null;
+}
 ---
 
 {
-  files.length > 0 && (
+  entries.length > 0 && (
     <section class="section gallery-section">
       <div class="wrap">
         {title && <h2>{title}</h2>}
       </div>
-      <ul class="gallery" role="list">
-        {files.map((file, i) => {
-          const src = mediaUrl(file);
-          const alt = (file && (file.alternativeText || file.name)) || `Bild ${i + 1}`;
-          return (
-            <li class="gallery__item">
-              {src && <img src={src} alt={alt} loading={i < 4 ? 'eager' : 'lazy'} />}
-            </li>
-          );
-        })}
-      </ul>
+      <div class="carousel">
+        <button
+          class="carousel__btn carousel__btn--prev"
+          type="button"
+          aria-label="Vorheriges Bild"
+          data-dir="-1"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M15.4 4.6 8 12l7.4 7.4 1.4-1.4L10.8 12l6-6z" />
+          </svg>
+        </button>
+        <ul class="carousel__track" role="list">
+          {entries.map((item, i) => {
+            const src = mediaUrl(item.image);
+            const alt =
+              (item.image && (item.image.alternativeText || item.image.name)) || `Bild ${i + 1}`;
+            const href = pageSlug(item);
+            return (
+              <li class="carousel__item">
+                <figure class="carousel__figure">
+                  {href ? (
+                    <a class="carousel__link" href={href}>
+                      {src && (
+                        <img src={src} alt={alt} loading={i < 4 ? 'eager' : 'lazy'} />
+                      )}
+                    </a>
+                  ) : (
+                    src && <img src={src} alt={alt} loading={i < 4 ? 'eager' : 'lazy'} />
+                  )}
+                  {item.caption && <figcaption class="carousel__caption">{item.caption}</figcaption>}
+                </figure>
+              </li>
+            );
+          })}
+        </ul>
+        <button
+          class="carousel__btn carousel__btn--next"
+          type="button"
+          aria-label="Nächstes Bild"
+          data-dir="1"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M8.6 4.6 16 12l-7.4 7.4-1.4-1.4 6-6-6-6z" />
+          </svg>
+        </button>
+      </div>
     </section>
   )
 }
+
+<script>
+  // Karussell-Buttons: scrollen um eine Bildbreite; Disabled-Zustand
+  // am Track-Anfang/-ende.
+  document.querySelectorAll('.carousel').forEach((carousel) => {
+    const track = carousel.querySelector('.carousel__track');
+    const prev = carousel.querySelector('.carousel__btn--prev');
+    const next = carousel.querySelector('.carousel__btn--next');
+    if (!track || !prev || !next) return;
+
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+    // Ein Bild pro Sichtfeld: Schritt = Breite eines Items (inkl.Padding),
+    // damit jedes Klick-Landung exakt auf eine Item-Grenze fällt.
+    const step = () => {
+      const item = track.querySelector('.carousel__item');
+      return item ? item.getBoundingClientRect().width : track.clientWidth;
+    };
+
+    const sync = () => {
+      const max = track.scrollWidth - track.clientWidth;
+      prev.disabled = track.scrollLeft <= 2;
+      next.disabled = track.scrollLeft >= max - 2;
+    };
+
+    prev.addEventListener('click', () =>
+      track.scrollBy({ left: -step(), behavior: reduce.matches ? 'auto' : 'smooth' })
+    );
+    next.addEventListener('click', () =>
+      track.scrollBy({ left: step(), behavior: reduce.matches ? 'auto' : 'smooth' })
+    );
+    track.addEventListener('scroll', sync, { passive: true });
+    // Nach Resize auf das nächste Bild einrasten, damit stets eines mittig steht.
+    window.addEventListener('resize', () => {
+      const idx = Math.round(track.scrollLeft / step());
+      track.scrollTo({ left: idx * step(), behavior: 'auto' });
+      sync();
+    });
+    sync();
+  });
+</script>
 
 <style>
   .gallery-section {
@@ -38,39 +128,120 @@ const files = (images || []).filter(Boolean);
     overflow: hidden;
   }
 
-  .gallery {
+  .carousel {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem var(--gutter) 1.5rem;
+  }
+
+  .carousel__track {
     display: flex;
-    gap: 1rem;
+    gap: 0;
     list-style: none;
     margin: 0;
-    padding: 0.5rem var(--gutter) 1.5rem;
+    padding: 0.5rem 0.25rem 1rem;
     overflow-x: auto;
     scroll-snap-type: x mandatory;
     scrollbar-width: thin;
     scrollbar-color: var(--amber) transparent;
   }
 
-  .gallery__item {
+  .carousel__item {
     scroll-snap-align: center;
-    flex: 0 0 auto;
+    flex: 0 0 100%; /* immer genau ein Bild im Sichtfeld */
+    padding-inline: 0.5rem;
+  }
+
+  .carousel__figure {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .carousel__link {
+    display: block;
     border-radius: 0.5rem;
     overflow: hidden;
     box-shadow: 0 2px 14px color-mix(in srgb, var(--ink) 18%, transparent);
+    transition: box-shadow 150ms ease;
   }
 
-  .gallery__item img {
-    height: clamp(14rem, 38vh, 22rem);
+  .carousel__link:hover {
+    box-shadow: 0 4px 20px color-mix(in srgb, var(--amber) 45%, transparent);
+  }
+
+  .carousel__figure > img {
+    border-radius: 0.5rem;
+    box-shadow: 0 2px 14px color-mix(in srgb, var(--ink) 18%, transparent);
+  }
+
+  .carousel__item img {
+    /* ein Bild mittig: Höhe begrenzt, Breite automatisch, nie überladen */
     width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: clamp(16rem, 48vh, 26rem);
     display: block;
     transition: transform 300ms ease;
   }
 
-  .gallery__item:hover img {
+  .carousel__item:hover img {
     transform: scale(1.03);
   }
 
+  .carousel__caption {
+    margin-top: 0.5rem;
+    font-size: 0.9rem;
+    color: var(--ink-soft);
+    text-align: center;
+  }
+
+  .carousel__btn {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 50%;
+    border: 2px solid var(--amber);
+    background: var(--foam);
+    color: var(--marsh-deep);
+    cursor: pointer;
+    transition: background-color 150ms ease, color 150ms ease, opacity 150ms ease;
+  }
+
+  .carousel__btn svg {
+    width: 1.5rem;
+    height: 1.5rem;
+    fill: currentColor;
+  }
+
+  .carousel__btn:hover:not(:disabled) {
+    background: var(--amber);
+    color: var(--marsh-deep);
+  }
+
+  .carousel__btn:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
+
+  @media (max-width: 40rem) {
+    .carousel {
+      grid-template-columns: auto 1fr auto;
+      gap: 0.25rem;
+    }
+
+    .carousel__btn {
+      width: 2.25rem;
+      height: 2.25rem;
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
-    .gallery__item img {
+    .carousel__item img {
       transition: none;
     }
   }

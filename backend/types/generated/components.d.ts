@@ -15,6 +15,20 @@ export interface SharedContact extends Struct.ComponentSchema {
   };
 }
 
+export interface SharedGalleryItem extends Struct.ComponentSchema {
+  collectionName: 'components_shared_gallery_items';
+  info: {
+    description: 'Ein Galeriebild mit Bildunterschrift und optionaler Zielseite';
+    displayName: 'Gallery Item';
+    icon: 'picture';
+  };
+  attributes: {
+    caption: Schema.Attribute.Text;
+    image: Schema.Attribute.Media<'images'> & Schema.Attribute.Required;
+    page: Schema.Attribute.Relation<'oneToOne', 'api::page.page'>;
+  };
+}
+
 export interface SharedHero extends Struct.ComponentSchema {
   collectionName: 'components_shared_heroes';
   info: {
@@ -30,6 +44,19 @@ export interface SharedHero extends Struct.ComponentSchema {
   };
 }
 
+export interface SharedImageCarousel extends Struct.ComponentSchema {
+  collectionName: 'components_shared_image_carousels';
+  info: {
+    description: 'Karussell aus Galerie-Items (Bild, Untertitel, Zielseite)';
+    displayName: 'Image Carousel';
+    icon: 'slider';
+  };
+  attributes: {
+    items: Schema.Attribute.Component<'shared.gallery-item', true>;
+    title: Schema.Attribute.String;
+  };
+}
+
 export interface SharedImageGallery extends Struct.ComponentSchema {
   collectionName: 'components_shared_image_galleries';
   info: {
@@ -37,7 +64,7 @@ export interface SharedImageGallery extends Struct.ComponentSchema {
     icon: 'grid';
   };
   attributes: {
-    images: Schema.Attribute.Media<'images', true> & Schema.Attribute.Required;
+    items: Schema.Attribute.Component<'shared.gallery-item', true>;
     title: Schema.Attribute.String;
   };
 }
@@ -109,7 +136,9 @@ declare module '@strapi/strapi' {
   export namespace Public {
     export interface ComponentSchemas {
       'shared.contact': SharedContact;
+      'shared.gallery-item': SharedGalleryItem;
       'shared.hero': SharedHero;
+      'shared.image-carousel': SharedImageCarousel;
       'shared.image-gallery': SharedImageGallery;
       'shared.menu-link': SharedMenuLink;
       'shared.partner-link': SharedPartnerLink;

@@ -9,11 +9,11 @@
     "title": {
       "type": "string"
     },
-    "images": {
-      "type": "media",
-      "multiple": true,
-      "required": true,
-      "allowedTypes": ["images"]
+    "items": {
+      "type": "component",
+      "component": "shared.gallery-item",
+      "repeatable": true,
+      "required": false
     }
   }
 }
