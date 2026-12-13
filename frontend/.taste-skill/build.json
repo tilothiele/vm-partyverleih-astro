@@ -1,0 +1,11 @@
+{
+ "page": null,
+ "url": "http://localhost:4321/",
+ "root": null,
+ "kind": "service",
+ "category": "Bierwagen-Vermietung und Partyverleih in Hamburg",
+ "primary": "Anfrage stellen",
+ "rounds": 3,
+ "start": "2026-12-13T19:37:52.197Z",
+ "by": "gate.mjs --start"
+}

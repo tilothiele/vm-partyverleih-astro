@@ -1,13 +1,15 @@
 ---
-// Base-Layout: Fonts, globale Styles, Header, Preview-Banner, Footer.
+// Basis-Layout: Kit-System (design-taste-frontend) — system.css, cards.css,
+// motion.css, layout.css; Marken-Tokens als Inline-Style danach (Reihenfolge
+//固定: Kit-CSS vor Marken-Override). Fonts: Zilla Slab (Display) + Archivo
+// (Fließtext) — die etablierte Typo der Marke.
+import '@fontsource/zilla-slab/400.css';
 import '@fontsource/zilla-slab/500.css';
 import '@fontsource/zilla-slab/600.css';
-import '@fontsource/zilla-slab/700.css';
 import '@fontsource/archivo/400.css';
 import '@fontsource/archivo/500.css';
 import '@fontsource/archivo/600.css';
 import '@fontsource/archivo/700.css';
-import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 
@@ -48,15 +50,99 @@ const fullTitle = title ? `${title} – ${siteName}` : siteName;
 ---
 
 <!doctype html>
-<html lang="de">
+<html lang="de" data-type="service" data-radius="soft" data-buttons="solid" data-motion>
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="generator" content={Astro.generator} />
     <title>{fullTitle}</title>
     {description && <meta name="description" content={description} />}
     {draft && <meta name="robots" content="noindex, nofollow" />}
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={fullTitle} />
+    {description && <meta property="og:description" content={description} />}
+    <meta name="twitter:card" content="summary" />
+    <meta name="theme-color" content="#fbf7ec" />
+    <meta name="page-type" content="service" />
+    <meta name="site-kind" content="other" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/assets/system.css" />
+    <link rel="stylesheet" href="/assets/ui/cards.css" />
+    <link rel="stylesheet" href="/assets/motion/motion.css" />
+    <link rel="stylesheet" href="/assets/layout/layout.css" />
+    <link rel="stylesheet" href="/assets/icons/icon.css" />
+    <style is:global>
+      /* Marken-Tokens (start.mjs brand) + Kunden-Markenfarben und Aliaks für
+         die alten Token-Namen der Komponenten. */
+      :root {
+        --p-bg: #fbf7ec; --p-surface: #f9f0da; --p-ink: #241c11; --p-muted: #4d4436;
+        --p-accent: #f0a63c; --p-accent-ink: #111111; --p-action: #241c11; --p-action-ink: #fbf7ec;
+        --p-inv-bg: #241c11; --p-inv-surface: #31291d; --p-inv-ink: #fbf7ec; --p-inv-muted: #a29c90;
+        --p-inv-accent: #f0a63c; --p-inv-accent-ink: #111111; --p-inv-action: #f0a63c; --p-inv-action-ink: #111111;
+        --font-display: "Zilla Slab", Georgia, serif;
+        --font-text: "Archivo", system-ui, -apple-system, sans-serif;
+        --display-weight: 400;
+        --display-tracking: -0.018em;
+        --display-tracking-xl: -0.024em;
+        --ly-scale: 1.02;
+        /* Kunden-Markenfarben: Himmel (Header), Wiesen-Grün (Signform), Veilchen (Garlande) */
+        --sky: #1878d1; --sky-deep: #0f5ea8;
+        --marsh: #237d44; --marsh-deep: #17552e; --marsh-soft: #2f9152;
+        --blume: #a4559e;
+        /* Aliaks für bestehende Komponenten */
+        --foam: var(--p-bg); --foam-dim: var(--p-surface);
+        --ink-soft: var(--p-muted); --amber: var(--p-accent); --amber-deep: #b06f14;
+        --font-body: var(--font-text);
+        --overlay-scrim: linear-gradient(
+          175deg,
+          color-mix(in srgb, var(--marsh-deep) 40%, transparent) 0%,
+          color-mix(in srgb, var(--marsh) 68%, transparent) 55%,
+          color-mix(in srgb, var(--marsh) 90%, transparent) 100%
+        );
+      }
+      html { scroll-behavior: smooth; }
+      /* Sektionen mit wenig Inhalt (.section--fit) wachsen mit ihrem Inhalt,
+         statt einen vollen Screen zubesetzen — weniger Weißfläche bei
+         RichText-, Partner- und Kontakt-Sektionen (Nutzwunsch). */
+      /* Selektor bewusst mit zwei Klassen (0,2,2): schlägt die Kit-Regel
+         main > :is(section,.section):not(...) (0,2,1) in jeder Breite. */
+      /* Oben immer der fixierte Header (--nav) plus Luft: auf Unterseiten
+         (z. B. /preise) ist die Fit-Sektion die erste im Main — ohne den
+         Header-Abstand läge ihre Überschrift unter der Leiste. */
+      main > section.section.section--fit {
+        height: auto; min-height: 0;
+        padding: calc(var(--nav) + 24px) 0 56px;
+      }
+      main > section.section.section--fit > .wrap { height: auto; }
+      /* Galerie wächst mit dem Inhalt: die Kit-Festhöhe (100svh) würde bei
+         kürzeren Viewports (Browser mit viel Chrome, z. B. Vivaldi) den
+         Track überlisten — der überlaufende Teil landet hinter der
+         Quote-Sektion. min-height behält den Screen-Rhythmus. */
+      main > section.section.gallery-section { height: auto; min-height: 100svh; }
+      @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+        *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+      }
+      .draft-banner {
+        position: fixed; inset: auto 0 0 0; z-index: 60;
+        display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem;
+        align-items: center; justify-content: center;
+        padding: 0.6rem var(--gut, 80px);
+        background: var(--p-accent); color: var(--marsh-deep);
+        font-weight: 600; font-size: 0.95rem; text-align: center;
+      }
+      .draft-banner a { color: var(--marsh-deep); text-decoration: underline; text-thickness: 2px; }
+    </style>
+    {
+      // Der fixierte Vorschau-Banner unten braucht Raum: --bar verkleinert
+      // die Inhalts-boxen der Sektionen, damit nichts darunter liegt.
+      draft && <style is:global>:root { --bar: 4rem; }</style>
+    }
+    <script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
+    <script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
+    <link rel="modulepreload" href="/assets/moments/moments.js" />
+    <link rel="modulepreload" href="/assets/moments/lib.js" />
+    <link rel="modulepreload" href="/assets/moments/word-highlight/moment.js" />
   </head>
   <body>
     {
@@ -79,27 +165,8 @@ const fullTitle = title ? `${title} – ${siteName}` : siteName;
       footerNote={footerNote}
       menuLinks={menuLinks}
     />
+    <script type="module" src="/assets/system.js"></script>
+    <script type="module" src="/assets/motion/motion.js"></script>
+    <script type="module" src="/assets/layout/layout.js"></script>
   </body>
 </html>
-
-<style is:global>
-  .draft-banner {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem 1.5rem;
-    align-items: center;
-    justify-content: center;
-    padding: 0.6rem var(--gutter);
-    background: var(--amber);
-    color: var(--marsh-deep);
-    font-weight: 600;
-    font-size: 0.95rem;
-    text-align: center;
-  }
-
-  .draft-banner a {
-    color: var(--marsh-deep);
-    text-decoration: underline;
-    text-thickness: 2px;
-  }
-</style>

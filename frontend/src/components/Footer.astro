@@ -1,5 +1,7 @@
 ---
-// Footer: Kontakt + Menü + Hinweis, auf Wiesen-Grün mit Blumen-Garlande oben.
+// Footer: Kit-Abschluss (system.css footer.closing) — Abschluss-CTA in
+// Schrift (close--type) plus Link-Spalten; die Blumen-Garlande liegt als
+// Signform oben über der Wrap-Leiste. Menü nur hier (bewusste Entscheidung).
 import Garlande from './Garlande.astro';
 
 interface MenuLink {
@@ -38,123 +40,92 @@ function hrefFor(link: MenuLink): string {
 }
 ---
 
-<footer class="site-footer">
-  <Garlande />
-  <div class="wrap site-footer__grid">
-    <div>
-      <p class="site-footer__brand">{siteName}</p>
-      {
-        address && (
-          <p class="site-footer__line">
-            {address}
-          </p>
-        )
-      }
-    </div>
-    <div>
-      {
-        phone && (
-          <p class="site-footer__line">
-            <a href={telHref || undefined}>{phone}</a>
-          </p>
-        )
-      }
-      {
-        email && (
-          <p class="site-footer__line">
-            <a href={`mailto:${email}`}>{email}</a>
-          </p>
-        )
-      }
-    </div>
-    {
-      menuLinks.length > 0 && (
-        <nav aria-label="Footer-Navigation">
-          <ul class="site-footer__menu" role="list">
-            {menuLinks.map((link) => (
-              <li>
-                <a href={hrefFor(link)}>{link.label || link.page?.title || link.url}</a>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      )
-    }
+<footer class="footer closing">
+  <div class="footer-garlande" aria-hidden="true">
+    <Garlande />
   </div>
-  <div class="wrap site-footer__bottom">
-    <p>
-      © {year} {siteName}
-      {footerNote && <span class="site-footer__note"> · {footerNote}</span>}
-    </p>
+  <div class="wrap">
+    <div class="closing__cta close--type">
+      <div class="section-head">
+        <h2>{siteName}</h2>
+      </div>
+      <div class="btn-row">
+        {
+          phone && (
+            <a class="btn btn--primary" href={telHref || undefined}>
+              Anrufen
+              <svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true">
+                <path class="m-arrow__stem" d="M1 6h8" />
+                <path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5" />
+              </svg>
+            </a>
+          )
+        }
+        {email && <a class="btn btn--secondary" href={`mailto:${email}`}>E-Mail schreiben</a>}
+      </div>
+    </div>
+    <div class="closing__links">
+      <div class="grid">
+        <div class="span-6 footer__col">
+          <h4>Kontakt</h4>
+          <ul>
+            {phone && <li><a href={telHref || undefined}>{phone}</a></li>}
+            {email && <li><a href={`mailto:${email}`}>{email}</a></li>}
+            {address && <li>{address}</li>}
+          </ul>
+        </div>
+        {
+          menuLinks.length > 0 && (
+            <div class="span-6 footer__col">
+              <h4>Seiten</h4>
+              <ul>
+                {menuLinks.map((link) => (
+                  <li>
+                    <a href={hrefFor(link)}>{link.label || link.page?.title || link.url}</a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )
+        }
+      </div>
+      <div class="footer__legal">
+        <span>
+          &copy; {year} {siteName}
+        </span>
+        {footerNote && <span>{footerNote}</span>}
+      </div>
+    </div>
   </div>
 </footer>
 
 <style>
-  .site-footer {
-    background: var(--marsh-deep);
-    color: color-mix(in srgb, var(--foam) 80%, transparent);
+  /* Die Garlande liegt über der oberen Polsterung des Footers (die .wrap
+     beginnt erst darunter) — dekorativ, ohne Einfluss auf die Höhe. */
+  .footer-garlande {
+    position: absolute;
+    inset: 0 0 auto 0;
+    z-index: 0;
+    pointer-events: none;
   }
 
-  .site-footer .garlande {
-    margin-bottom: 0.5rem;
-  }
-
-  .site-footer__grid {
-    display: grid;
-    gap: 1.5rem 3rem;
-    padding-block: 2.5rem 1.5rem;
-  }
-
-  @media (min-width: 50rem) {
-    .site-footer__grid {
-      grid-template-columns: 1.2fr 1fr 1fr;
-    }
-  }
-
-  .site-footer__brand {
-    font-family: var(--font-display);
-    font-weight: 700;
-    font-size: 1.15rem;
-    color: var(--foam);
-    margin-bottom: 0.35rem;
-  }
-
-  .site-footer__line {
-    margin: 0 0 0.35rem;
-    max-width: none;
-  }
-
-  .site-footer a {
-    color: color-mix(in srgb, var(--foam) 80%, transparent);
-    text-decoration: none;
-    border-bottom: 1px solid transparent;
-  }
-
-  .site-footer a:hover {
-    color: var(--amber);
-    border-bottom-color: var(--amber);
-  }
-
-  .site-footer__menu {
+  .footer__col ul {
     list-style: none;
     margin: 0;
     padding: 0;
     display: grid;
-    gap: 0.35rem;
+    gap: var(--s-2);
   }
 
-  .site-footer__bottom {
-    padding-block: 1rem 1.5rem;
-    border-top: 1px solid color-mix(in srgb, var(--foam) 15%, transparent);
-    font-size: 0.9rem;
+  .footer__col a {
+    color: var(--ink);
+    text-decoration: none;
+    border-bottom: 1px solid var(--line);
+    transition: color var(--dur, 150ms) ease, border-color var(--dur, 150ms) ease;
   }
 
-  .site-footer__bottom p {
-    margin: 0;
-    max-width: none;
-  }
-
-  .site-footer__note {
-    color: color-mix(in srgb, var(--foam) 55%, transparent);
+  .footer__col a:hover {
+    color: var(--action);
+    border-bottom-color: var(--action);
   }
 </style>

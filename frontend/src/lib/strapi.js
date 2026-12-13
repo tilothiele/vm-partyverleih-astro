@@ -7,16 +7,31 @@
 //   populate[sections][on][shared.hero][populate][image][populate]=*
 // - `status=draft` works even for the public role (used by the preview cookie)
 
-const STRAPI_URL = (import.meta.env.STRAPI_URL || 'http://localhost:1337').replace(/\/+$/, '');
+// Runtime-Env hat Vorrang (Docker/Prod), sonst Build-Zeit-Env (import.meta.env).
+// Zwei Basen, weil Docker die beiden Adressen spaltet:
+// - STRAPI_URL:        server-seitiger API-Fetch (im Container: http://backend:1337)
+// - STRAPI_PUBLIC_URL: browserERreichbar für Media-URLs (z.B. http://localhost:1337);
+//                     fehlt sie, gilt STRAPI_URL.
+const clean = (s) => s.replace(/\/+$/, '');
+const STRAPI_URL = clean(
+  (typeof process !== 'undefined' && process.env && process.env.STRAPI_URL) ||
+  import.meta.env.STRAPI_URL ||
+  'http://localhost:1337'
+);
+const STRAPI_PUBLIC_URL = clean(
+  (typeof process !== 'undefined' && process.env && process.env.STRAPI_PUBLIC_URL) ||
+  import.meta.env.STRAPI_PUBLIC_URL ||
+  STRAPI_URL
+);
 
-export { STRAPI_URL };
+export { STRAPI_URL, STRAPI_PUBLIC_URL };
 
 /** Resolve a Strapi file attribute (object | string url | null) to an absolute URL. */
 export function mediaUrl(file) {
   if (!file) return null;
   const u = typeof file === 'string' ? file : file.url;
   if (!u) return null;
-  return u.startsWith('http') ? u : STRAPI_URL + u;
+  return u.startsWith('http') ? u : STRAPI_PUBLIC_URL + u;
 }
 
 /** Rich text can arrive as a JSON string or already-parsed array. */
@@ -38,6 +53,9 @@ async function api(path, params = {}) {
     url.searchParams.set(key, value);
   }
   const res = await fetch(url);
+  // 404 heißt auf einer frischen/leeren Strapi-DB einfach "noch kein Inhalt"
+  // (z.B. das Singleton site-setting) — kein Fehler, sondern leer.
+  if (res.status === 404) return { data: null };
   if (!res.ok) {
     throw new Error(`Strapi ${res.status} ${url.pathname}${url.search ? '?' + url.search : ''}: ${(await res.text()).slice(0, 200)}`);
   }

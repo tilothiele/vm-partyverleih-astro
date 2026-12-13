@@ -1,97 +1,94 @@
 ---
-// Section: Quote — großes Zitat aufBildhintergrund (z. B. Blumenmotiv)
-// mit grünem Scrim für Lesbarkeit; ohne Bildfallback Wiesengrün.
+// Section: Quote — das Statement der Seite: Wort-für-Wort-Moment
+// (word-highlight) auf dunklem Grund (ground-inverse), dazu das
+// Blumenmotiv als Vollbild-Layer mit dem gewohnten grünem Scrim
+// (identische Transparenz wie im alten Hero). Die Akzent-Phrase
+// (Prop accent, z. B. „durch die Blume") wird in <strong> gesetzt
+// und leuchtet im Moment bernsteinfarben. Unten die Schaumkante
+// (Signform) als übergang zur hellen Sektion darunter.
+import Schaumkante from '../Schaumkante.astro';
 import { mediaUrl } from '../../lib/strapi.js';
 
 interface Props {
   text?: string;
   author?: string;
   image?: unknown;
+  accent?: string;
 }
 
-const { text, author, image } = Astro.props;
+const { text, author, image, accent } = Astro.props;
 const src = mediaUrl(image);
 ---
 
 {
   text && (
-    <section class="section quote-section">
-      {src && (
-        <div
-          class="quote__bg"
-          style={`background-image: var(--overlay-scrim), url('${src}')`}
-          aria-hidden="true"
-        ></div>
-      )}
-      <figure class="wrap quote">
-        <span class="quote__mark" aria-hidden="true">„</span>
-        <blockquote class="quote__text">
-          <p>{text}</p>
-        </blockquote>
-        {author && <figcaption class="quote__author">— {author}</figcaption>}
-      </figure>
+    <section class="section quote-section ground-inverse" data-moment="word-highlight">
+      {src && <img class="layer" src={src} alt="" aria-hidden="true" />}
+      <div class="quote-scrim" aria-hidden="true"></div>
+      <div class="wrap">
+        <p class="mo-wh__text">
+          {
+            accent && text.includes(accent)
+              ? text.split(accent).map((part, i) => (
+                  <Fragment>
+                    {i > 0 && <strong>{accent}</strong>}
+                    {part}
+                  </Fragment>
+                ))
+              : text
+          }
+        </p>
+        {author && <p class="t-label muted quote-author">— {author}</p>}
+      </div>
+      <div class="quote-foam" aria-hidden="true">
+        <Schaumkante color="var(--p-bg)" flip />
+      </div>
     </section>
   )
 }
 
 <style>
   .quote-section {
-    position: relative;
-    background: var(--marsh-deep);
     isolation: isolate;
-    overflow: hidden;
   }
 
-  .quote__bg {
+  /* Der Scrim liegt über dem Bild, unter dem Text (.wrap hat z-index 1
+     aus system.css). Verlauf wird nach unten dunkler: oben bleibt das
+     Motiv sichtbar, unten steht der Text auf fast opakem Grund
+     (Kontrast Cream auf dunklem Grün). */
+  .quote-scrim {
     position: absolute;
     inset: 0;
-    z-index: -1;
-    background-size: cover;
-    background-position: center;
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--marsh-deep) 34%, transparent) 0%,
+      color-mix(in srgb, var(--marsh-deep) 62%, transparent) 48%,
+      color-mix(in srgb, var(--marsh-deep) 90%, transparent) 100%
+    );
   }
 
-  .quote {
-    position: relative;
-    /* margin: 0 würde margin-inline:auto der .wrap-Klasse kaputtmachen —
-       daher nur Block-Margins nullen, Horizontalzentrierung erhalten */
-    margin-block: 0;
-    margin-inline: auto;
-    padding-top: 1.5rem;
+  /* safety-net für den Moment-Text: weicher Schatten, damit die Zeile
+     auch über hellen Bildpartien sauber abrsteht */
+  .quote-section .mo-wh__text {
+    text-shadow: 0 1px 2px rgb(0 0 0 / 0.55), 0 6px 24px rgb(0 0 0 / 0.35);
   }
 
-  .quote__mark {
+  /* Der Text sitzt am unteren Rand des Bildes (Nutzwunsch) */
+  .quote-section > .wrap {
+    justify-content: flex-end;
+  }
+
+  .quote-author {
+    margin-top: var(--s-5);
+  }
+
+  /* Schaumkante am oberen Rand des Bildes, an der X-Achse gespiegelt
+     (flip => Blasen hängen nach unten in das Foto) — die Bier-Signform
+     der Seite krönt das Motiv. */
+  .quote-foam {
     position: absolute;
-    top: -0.35em;
-    left: -0.35em;
-    font-family: var(--font-display);
-    font-size: clamp(5rem, 12vw, 9rem);
-    line-height: 1;
-    color: color-mix(in srgb, var(--amber) 55%, transparent);
+    inset: 0 0 auto 0;
+    z-index: 1;
     pointer-events: none;
-    user-select: none;
-  }
-
-  .quote__text {
-    margin: 0;
-    position: relative;
-  }
-
-  .quote__text p {
-    font-family: var(--font-display);
-    font-weight: 500;
-    font-size: clamp(1.35rem, 3.2vw, 2rem);
-    line-height: 1.4;
-    color: var(--foam);
-    /* max-width kommt aus der globalen p-Regel (68ch) — wie in allen
-       übrigen Sections, damit die Ränder bündig laufen */
-    margin: 0;
-    text-shadow: 0 2px 18px color-mix(in srgb, var(--marsh-deep) 70%, transparent);
-  }
-
-  .quote__author {
-    margin-top: 1.25rem;
-    font-family: var(--font-body);
-    font-weight: 600;
-    color: var(--amber);
   }
 </style>

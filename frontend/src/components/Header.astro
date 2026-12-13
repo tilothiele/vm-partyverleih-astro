@@ -1,9 +1,8 @@
 ---
-// Header: Logo (falls gesetzt) + Site-Name auf Sommer-Himmel-Blau,
-// abgeschlossen mit Blumen-Garlande.
-// Das Hauptmenü wird bewusst nicht im Kopfbereich gezeigt — es steht nur
-// im Footer (Footer.astro).
-import Garlande from './Garlande.astro';
+// Header: Kit-Nav-Leiste (system.css .nav, fixed). Logo + Site-Name.
+// Ein Hauptmenü fehlt bewusst — es steht nur im Footer (Nutzer-Entscheid,
+// siehe .taste-skill/waivers.json). Der Skip-Link ist das erste Element der
+// Leiste (system.css .skip-link) und springt per Tab auf #main.
 import { mediaUrl } from '../lib/strapi.js';
 
 interface Props {
@@ -15,56 +14,12 @@ const { siteName = 'Vier & Marschländer Partyverleih', logo } = Astro.props;
 const logoUrl = mediaUrl(logo);
 ---
 
-<header class="site-header">
-  <div class="wrap site-header__inner">
-    <a class="brand" href="/">
-      {logoUrl && <img class="brand__logo" src={logoUrl} alt="" />}
-      <span class="brand__name">{siteName}</span>
+<header class="nav">
+  <div class="wrap nav__bar">
+    <a class="skip-link" href="#main">Zum Inhalt</a>
+    <a class="nav__logo" href="/">
+      {logoUrl && <img src={logoUrl} alt="" />}
+      <span>{siteName}</span>
     </a>
   </div>
-  <Garlande />
 </header>
-
-<style>
-  .site-header {
-    background: var(--sky);
-    position: sticky;
-    top: 0;
-    z-index: 50;
-    box-shadow: 0 2px 10px color-mix(in srgb, var(--sky-deep) 35%, transparent);
-  }
-
-  .site-header__inner {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem 1.5rem;
-    padding-block: 0.75rem;
-  }
-
-  .brand {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.75rem;
-    text-decoration: none;
-  }
-
-  .brand__logo {
-    height: 2.75rem;
-    width: auto;
-    border-radius: 0.25rem;
-  }
-
-  .brand__name {
-    font-family: var(--font-display);
-    font-weight: 700;
-    font-size: 1.15rem;
-    color: var(--foam);
-    line-height: 1.2;
-  }
-
-  .brand:hover .brand__name {
-    color: var(--amber);
-  }
-</style>

@@ -362,27 +362,15 @@ async function main() {
         __component: 'shared.hero',
         heading: 'Bierwagen mieten für Ihre Party',
         text: 'Vier & Marschländer Partyverleih – In Hamburg und Umgebung',
+        note: 'Damit auch Ihr Party-Event ein voller Erfolg wird, nutzen Sie unser Angebot und mieten Sie einen unserer professionell ausgestatteten Bierwagen und weiteres Party-Equipment.',
         ...(heroBg ? { image: heroBg.id } : {}),
         ctaLabel: 'Kontakt aufnehmen',
         ctaUrl: '#kontakt',
       },
       {
-        __component: 'shared.rich-text',
-        content: JSON.stringify(
-          markdownToBlocks(
-            'Damit auch Ihr Party-Event ein voller Erfolg wird, nutzen Sie unser Angebot und mieten Sie einen unserer professionell ausgestatteten Bierwagen und weiteres Party-Equipment.'
-          )
-        ),
-      },
-      {
         __component: 'shared.image-gallery',
         title: 'Unsere Bierwagen',
         items: galleryItems,
-      },
-      {
-        __component: 'shared.quote',
-        text: 'Im Vier- und Marschland sprechen wir gerne durch die Blume und genießen in geselliger Runde ein kühles Bier.',
-        ...(blumen ? { image: blumen.id } : {}),
       },
       {
         __component: 'shared.rich-text',

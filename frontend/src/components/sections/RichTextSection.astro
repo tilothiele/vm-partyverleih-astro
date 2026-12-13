@@ -1,5 +1,6 @@
 ---
-// Section: RichText — freier Fließtext-Content aus der Dynamic Zone.
+// Section: RichText — freier Fließtext aus der Dynamic Zone, in der
+// Kit-Wrap-Breite; die .rt-Regeln (RichText.astro) typografieren ihn.
 import RichText from '../RichText.astro';
 
 interface Props {
@@ -9,14 +10,8 @@ interface Props {
 const { content } = Astro.props;
 ---
 
-<section class="section rt-section">
+<section class="section section--fit">
   <div class="wrap">
     <RichText content={content} />
   </div>
 </section>
-
-<style>
-  .rt-section {
-    background: var(--foam);
-  }
-</style>

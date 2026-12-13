@@ -1,7 +1,8 @@
 ---
 // Section: ImageCarousel — Karussell aus Galerie-Items (Bild + Bildunterschrift
 // + optionaler Link auf eine Detailseite). Scroll-Snap-Track mit
-// Vor/Zurück-Buttons; eigene Komponente ohne externe Library.
+// Vor/Zurück-Buttons; eigene Komponente ohne externe Library. Ein Bild pro
+// Sichtfeld, mittig; die Beschriftung steht unter dem Bild (Nutzwunsch).
 import { mediaUrl } from '../../lib/strapi.js';
 
 interface GalleryItem {
@@ -30,7 +31,11 @@ function pageSlug(item: GalleryItem): string | null {
   entries.length > 0 && (
     <section class="section gallery-section">
       <div class="wrap">
-        {title && <h2>{title}</h2>}
+        {title && (
+          <div class="section-head">
+            <h2>{title}</h2>
+          </div>
+        )}
       </div>
       <div class="carousel">
         <button
@@ -123,17 +128,14 @@ function pageSlug(item: GalleryItem): string | null {
 </script>
 
 <style>
-  .gallery-section {
-    background: var(--foam-dim);
-    overflow: hidden;
-  }
-
+  /* Die Sektion steht auf dem Seitengrund; das Bild ist flach (kein
+     Schatten) mit Kit-Radius, die Beschriftung in gedämpfter Farbe. */
   .carousel {
     display: grid;
     grid-template-columns: auto 1fr auto;
     align-items: center;
-    gap: 0.5rem;
-    padding: 0.5rem var(--gutter) 1.5rem;
+    gap: var(--s-3);
+    padding: var(--s-2) var(--gut) var(--s-5);
   }
 
   .carousel__track {
@@ -141,17 +143,17 @@ function pageSlug(item: GalleryItem): string | null {
     gap: 0;
     list-style: none;
     margin: 0;
-    padding: 0.5rem 0.25rem 1rem;
+    padding: var(--s-2) var(--s-1) var(--s-4);
     overflow-x: auto;
     scroll-snap-type: x mandatory;
     scrollbar-width: thin;
-    scrollbar-color: var(--amber) transparent;
+    scrollbar-color: var(--line-strong) transparent;
   }
 
   .carousel__item {
     scroll-snap-align: center;
     flex: 0 0 100%; /* immer genau ein Bild im Sichtfeld */
-    padding-inline: 0.5rem;
+    padding-inline: var(--s-2);
   }
 
   .carousel__figure {
@@ -163,40 +165,32 @@ function pageSlug(item: GalleryItem): string | null {
 
   .carousel__link {
     display: block;
-    border-radius: 0.5rem;
+    border-radius: var(--r-lg);
     overflow: hidden;
-    box-shadow: 0 2px 14px color-mix(in srgb, var(--ink) 18%, transparent);
-    transition: box-shadow 150ms ease;
+    line-height: 0;
   }
 
-  .carousel__link:hover {
-    box-shadow: 0 4px 20px color-mix(in srgb, var(--amber) 45%, transparent);
-  }
-
-  .carousel__figure > img {
-    border-radius: 0.5rem;
-    box-shadow: 0 2px 14px color-mix(in srgb, var(--ink) 18%, transparent);
+  .carousel__figure > img,
+  .carousel__link img {
+    border-radius: var(--r-lg);
   }
 
   .carousel__item img {
-    /* ein Bild mittig: Höhe begrenzt, Breite automatisch, nie überladen */
+    /* ein Bild mittig: Höhe füllt den Screen unter Title + Beschriftung,
+       Breite automatisch, nie überladen */
     width: auto;
     height: auto;
     max-width: 100%;
-    max-height: clamp(16rem, 48vh, 26rem);
+    max-height: clamp(16rem, 62svh, 38rem);
     display: block;
-    transition: transform 300ms ease;
-  }
-
-  .carousel__item:hover img {
-    transform: scale(1.03);
   }
 
   .carousel__caption {
-    margin-top: 0.5rem;
-    font-size: 0.9rem;
-    color: var(--ink-soft);
+    margin-top: var(--s-3);
+    font-size: var(--t-small);
+    color: var(--muted);
     text-align: center;
+    max-width: 60ch;
   }
 
   .carousel__btn {
@@ -205,22 +199,23 @@ function pageSlug(item: GalleryItem): string | null {
     width: 2.75rem;
     height: 2.75rem;
     border-radius: 50%;
-    border: 2px solid var(--amber);
-    background: var(--foam);
-    color: var(--marsh-deep);
+    border: 1px solid var(--line-strong);
+    background: var(--bg);
+    color: var(--ink);
     cursor: pointer;
-    transition: background-color 150ms ease, color 150ms ease, opacity 150ms ease;
+    transition: border-color var(--dur, 150ms) ease, background-color var(--dur, 150ms) ease,
+      opacity var(--dur, 150ms) ease;
   }
 
   .carousel__btn svg {
-    width: 1.5rem;
-    height: 1.5rem;
+    width: 1.4rem;
+    height: 1.4rem;
     fill: currentColor;
   }
 
   .carousel__btn:hover:not(:disabled) {
-    background: var(--amber);
-    color: var(--marsh-deep);
+    border-color: var(--ink);
+    background: var(--surface);
   }
 
   .carousel__btn:disabled {
@@ -230,19 +225,12 @@ function pageSlug(item: GalleryItem): string | null {
 
   @media (max-width: 40rem) {
     .carousel {
-      grid-template-columns: auto 1fr auto;
-      gap: 0.25rem;
+      gap: var(--s-2);
     }
 
     .carousel__btn {
       width: 2.25rem;
       height: 2.25rem;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .carousel__item img {
-      transition: none;
     }
   }
 </style>

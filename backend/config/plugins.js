@@ -38,4 +38,14 @@ module.exports = () => ({
       },
     },
   },
+  // jpg/png-Uploads werden beim Hochladen automatisch nach WebP konvertiert
+  // (strapi-plugin-webp-converter; sharp ist schon Teil von Strapi 5).
+  'webp-converter': {
+    enabled: true,
+    config: {
+      // Default: image/png, image/jpeg, image/jpg → webp
+      mimeTypes: undefined,
+      options: {},
+    },
+  },
 });

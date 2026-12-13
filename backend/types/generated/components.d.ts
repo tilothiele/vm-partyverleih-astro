@@ -40,6 +40,7 @@ export interface SharedHero extends Struct.ComponentSchema {
     ctaUrl: Schema.Attribute.String;
     heading: Schema.Attribute.String & Schema.Attribute.Required;
     image: Schema.Attribute.Media<'images'>;
+    note: Schema.Attribute.Text;
     text: Schema.Attribute.Text;
   };
 }
@@ -115,6 +116,7 @@ export interface SharedQuote extends Struct.ComponentSchema {
     icon: 'quoteRight';
   };
   attributes: {
+    accent: Schema.Attribute.String;
     author: Schema.Attribute.String;
     image: Schema.Attribute.Media<'images' | 'files' | 'videos'>;
     text: Schema.Attribute.Text & Schema.Attribute.Required;

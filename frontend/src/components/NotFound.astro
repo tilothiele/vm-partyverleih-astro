@@ -1,9 +1,10 @@
 ---
 // Inhalt für "Seite nicht gefunden" — wird von 404.astro (statischer Build)
-// und [...slug].astro (Server-Modus, unbekannter Slug) genutzt.
+// und [...slug].astro (Server-Modus, unbekannter Slug) genutzt. Die Höhe
+// bringt system.css für main > section mit (genau ein Screen).
 ---
 
-<section class="section notfound">
+<section class="section">
   <div class="wrap">
     <h1>Seite nicht gefunden</h1>
     <p>
@@ -11,15 +12,9 @@
       ist noch nicht veröffentlicht.
     </p>
     <p>
-      <a class="btn btn--amber" href="/">Zur Startseite</a>
+      <a class="btn btn--primary" href="/">
+        Zur Startseite
+      </a>
     </p>
   </div>
 </section>
-
-<style>
-  .notfound {
-    min-height: 45vh;
-    display: grid;
-    align-content: center;
-  }
-</style>

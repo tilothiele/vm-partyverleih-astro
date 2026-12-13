@@ -10,6 +10,9 @@
       "type": "text",
       "required": true
     },
+    "accent": {
+      "type": "string"
+    },
     "author": {
       "type": "string"
     },

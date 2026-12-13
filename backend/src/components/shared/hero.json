@@ -13,6 +13,9 @@
     "text": {
       "type": "text"
     },
+    "note": {
+      "type": "text"
+    },
     "image": {
       "type": "media",
       "multiple": false,

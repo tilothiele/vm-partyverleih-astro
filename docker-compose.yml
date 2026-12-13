@@ -1,0 +1,60 @@
+# Production-Deployment: Astro-Frontend (SSR) + Strapi-Backend (SQLite).
+#
+# WICHTIG: Das Strapi-Backend liefert eine LEERE Website aus — es wird
+# nirgends geseedet. Inhalte(pfad) legt der Admin von Hand an.
+#
+# Alle variablen Einträge kommen aus der .env im Projektstamm
+# (Vorlage: .env.example). Ports, Images/Tags und Secrets sind dort
+# gesteuert; ohne .env startet compose nicht (Secrets sind Pflicht).
+
+name: vm-partyverleih
+
+services:
+  backend:
+    build: ./backend
+    image: ${BACKEND_IMAGE:-vm-partyverleih-backend}:${VERSION:-latest}
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: "1337"
+      # Secrets (Pflicht — in .env setzen, s. .env.example)
+      APP_KEYS: ${APP_KEYS:?APP_KEYS fehlt in .env}
+      ADMIN_JWT_SECRET: ${ADMIN_JWT_SECRET:?ADMIN_JWT_SECRET fehlt in .env}
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET fehlt in .env}
+      API_TOKEN_SALT: ${API_TOKEN_SALT:?API_TOKEN_SALT fehlt in .env}
+      TRANSFER_TOKEN_SALT: ${TRANSFER_TOKEN_SALT:?TRANSFER_TOKEN_SALT fehlt in .env}
+      ENCRYPTION_KEY: ${ENCRYPTION_KEY:?ENCRYPTION_KEY fehlt in .env}
+      # SQLite bleibt im Volume strapi-data
+      DATABASE_CLIENT: sqlite
+      DATABASE_FILENAME: .tmp/data.db
+      # Cross-Origin für das Frontend (kommagetrennte Origins oder *)
+      CORS_ORIGINS: ${CORS_ORIGINS:-*}
+      # Erster Admin beim Erststart (leer = keiner wird angelegt)
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+    ports:
+      - "${BACKEND_PORT:-1337}:1337"
+    volumes:
+      - strapi-data:/opt/app/.tmp
+      - strapi-uploads:/opt/app/public/uploads
+
+  frontend:
+    build: ./frontend
+    image: ${FRONTEND_IMAGE:-vm-partyverleih-frontend}:${VERSION:-latest}
+    restart: unless-stopped
+    environment:
+      HOST: 0.0.0.0
+      PORT: "4321"
+      # Server-seitiger API-Fetch (Container-intern über das compose-Netz):
+      STRAPI_URL: http://backend:1337
+      # BrowserERREICHBARE Basis für Media-URLs (öffentlicher Host-Port):
+      STRAPI_PUBLIC_URL: ${PUBLIC_STRAPI_URL:-http://localhost:1337}
+    ports:
+      - "${FRONTEND_PORT:-4321}:4321"
+    depends_on:
+      - backend
+
+volumes:
+  strapi-data:
+  strapi-uploads:
