@@ -57,8 +57,8 @@ services:
       HOST: 0.0.0.0
       PORT: "4321"
       # Server-seitiger API-Fetch (Container-intern über das compose-Netz):
-      STRAPI_URL: http://backend:1337
       # BrowserERREICHBARE Basis für Media-URLs (öffentlicher Host-Port):
+      STRAPI_URL: ${PUBLIC_STRAPI_URL:-http://backend:1337}
       STRAPI_PUBLIC_URL: ${PUBLIC_STRAPI_URL:-http://localhost:1337}
     ports:
       - "${FRONTEND_PORT:-4321}:4321"
