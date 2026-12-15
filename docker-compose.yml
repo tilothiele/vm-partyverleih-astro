@@ -4,14 +4,18 @@
 # nirgends geseedet. Inhalte(pfad) legt der Admin von Hand an.
 #
 # Alle variablen Einträge kommen aus der .env im Projektstamm
-# (Vorlage: .env.example). Ports, Images/Tags und Secrets sind dort
+# (Vorlage: .env.example). Ports, Tags und Secrets sind dort
 # gesteuert; ohne .env startet compose nicht (Secrets sind Pflicht).
+#
+# Image-Grundnamen sind fix (vm-partyverleih-frontend/-backend).
+# REPOSITORY (z.B. "tilothiele" oder "tilothiele/partyverleih") setzt
+# den Hub-Prefix davor; leer = lokale Images ohne Prefix.
 
 name: vm-partyverleih
 
 services:
   backend:
-    image: ${BACKEND_IMAGE:-vm-partyverleih-backend}:${VERSION:-latest}
+    image: ${REPOSITORY:+${REPOSITORY}/}vm-partyverleih-backend:${VERSION:-latest}
     restart: unless-stopped
     environment:
       NODE_ENV: production
@@ -37,9 +41,17 @@ services:
     volumes:
       - strapi-data:/opt/app/.tmp
       - strapi-public:/opt/app/public
+    healthcheck:
+      # Strapi 5 hat einen eingebauten /_health-Endpunkt (204 No Content).
+      # Prüfung via node-fetch (Node 22), damit kein curl/wget im Image nötig ist.
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:1337/_health').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 40s
 
   frontend:
-    image: ${FRONTEND_IMAGE:-vm-partyverleih-frontend}:${VERSION:-latest}
+    image: ${REPOSITORY:+${REPOSITORY}/}vm-partyverleih-frontend:${VERSION:-latest}
     restart: unless-stopped
     environment:
       HOST: 0.0.0.0
@@ -50,8 +62,19 @@ services:
       STRAPI_PUBLIC_URL: ${PUBLIC_STRAPI_URL:-http://localhost:1337}
     ports:
       - "${FRONTEND_PORT:-4321}:4321"
+    healthcheck:
+      # Liveness-Check des SSR-Servers: jede HTTP-Antwort zählt (fetch
+      # resolve = healthy, Verbindungsfehler = unhealthy). bewusst KEIN
+      # 2xx-Zwang: bei leerer Strapi-DB liefert / per Design 404, das
+      # ist ein legitimer Zustand — der Content-Status ist Sache des Backends.
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4321/').then(() => process.exit(0)).catch(() => process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
     depends_on:
-      - backend
+      backend:
+        condition: service_healthy
 
 volumes:
   strapi-data:
