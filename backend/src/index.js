@@ -20,11 +20,16 @@ module.exports = {
 };
 
 function configurePreview(strapi) {
+  // Client-URL = die vom BROWSER erreichbare Frontend-Adresse (Produktion:
+  // öffentliche Domain, dev: localhost). Die Preview-URL, die das Admin-Panel
+  // öffnet, wird daraus gebaut — nie hart auf localhost festlegen.
   const clientUrl = process.env.CLIENT_URL || 'http://localhost:4321';
   const previewSecret = process.env.PREVIEW_SECRET || '';
 
+  // Ohne Secret prüft das Frontend /preview nicht (jeder Versuch = 403);
+  // deshalb blending sich das Preview-Feature erst ein, wenn ein Secret gesetzt ist.
   strapi.config.set('admin.preview', {
-    enabled: true,
+    enabled: !!previewSecret,
     config: {
       allowedOrigins: [clientUrl],
       async handler(uid, { documentId, status }) {

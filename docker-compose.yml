@@ -36,6 +36,11 @@ services:
       # Erster Admin beim Erststart (leer = keiner wird angelegt)
       ADMIN_EMAIL: ${ADMIN_EMAIL:-}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      # Preview (Strapi-Admin → Vorschau): öffentlich erreichbare Frontend-URL
+      # (dorthin zeigt das Preview-Popup) und das mit dem Frontend geteilte
+      # Secret — beide in .env setzen, sonst ist Preview deaktiviert.
+      CLIENT_URL: ${PUBLIC_FRONTEND_URL:-http://localhost:4321}
+      PREVIEW_SECRET: ${PREVIEW_SECRET:-}
     ports:
       - "${BACKEND_PORT:-1337}:1337"
     volumes:
@@ -60,6 +65,9 @@ services:
       # BrowserERREICHBARE Basis für Media-URLs (öffentlicher Host-Port):
       STRAPI_URL: ${PUBLIC_STRAPI_URL:-http://backend:1337}
       STRAPI_PUBLIC_URL: ${PUBLIC_STRAPI_URL:-http://localhost:1337}
+      # Preview-Secret: muss dem PREVIEW_SECRET des Backends entsprechen,
+      # sonst lehnt /preview mit 403 ab (leer = Preview deaktiviert).
+      PREVIEW_SECRET: ${PREVIEW_SECRET:-}
     ports:
       - "${FRONTEND_PORT:-4321}:4321"
     healthcheck:
