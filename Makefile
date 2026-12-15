@@ -1,9 +1,11 @@
 # Docker-Deployment für Vier & Marschländer Partyverleih.
 #
-#   make docker-build                  # Images bauen (lokale Tags)
-#   make docker-up                     # compose up -d --build
-#   make docker-down                   # compose down
-#   make docker-push                   # bauen + zu Docker Hub pushen
+#   make docker-build-backend           # nur Backend-Image bauen
+#   make docker-build-frontend          # nur Frontend-Image bauen
+#   make docker-build                   # beide Images bauen
+#   make docker-up                      # bauen + compose up -d
+#   make docker-down                     # compose down
+#   make docker-push                     # bauen + zu Docker Hub pushen
 #
 # Steuerung über Umgebungsvariablen:
 #   VERSION=1.2.0 make docker-push      # Image-Tag (default: latest)
@@ -11,6 +13,11 @@
 #                                       # Hub-Repo (leer = kein Push)
 #   make docker-push VERSION=1.0.0 REPOSITORY=user/repo
 # Vorraussetzung für den Push: einmalig `docker login`.
+#
+# Hinweis: docker-compose.yml referenziert nur fertige Images (kein
+# build:) — deshalb bauen die Targets hier direkt per `docker build`.
+# VERSION und REPOSITORY werden exportiert, damit compose die Image-
+# Namen (docker-compose.yml) passend auflöst.
 
 VERSION ?= latest
 REPOSITORY ?=
@@ -21,16 +28,20 @@ BACKEND_IMAGE ?= vm-partyverleih-backend
 HUB_FRONTEND := $(if $(REPOSITORY),$(REPOSITORY)/$(FRONTEND_IMAGE),$(FRONTEND_IMAGE))
 HUB_BACKEND := $(if $(REPOSITORY),$(REPOSITORY)/$(BACKEND_IMAGE),$(BACKEND_IMAGE))
 export VERSION
-export FRONTEND_IMAGE := $(HUB_FRONTEND)
-export BACKEND_IMAGE := $(HUB_BACKEND)
+export REPOSITORY
 
-.PHONY: docker-build docker-up docker-down docker-push
+.PHONY: docker-build-backend docker-build-frontend docker-build docker-up docker-down docker-push
 
-docker-build:
-	docker compose build
+docker-build-backend:
+	docker build -t $(HUB_BACKEND):$(VERSION) backend/
 
-docker-up:
-	docker compose up -d --build
+docker-build-frontend:
+	docker build -t $(HUB_FRONTEND):$(VERSION) frontend/
+
+docker-build: docker-build-backend docker-build-frontend
+
+docker-up: docker-build
+	docker compose up -d
 
 docker-down:
 	docker compose down
